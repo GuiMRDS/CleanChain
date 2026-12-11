@@ -30,7 +30,9 @@ Licença opcional, dependências atualizadas e o projeto com lint e formatação
   entra no app até a origem ser confirmada.
 
 ### Projeto
-- A avaliação diária do agente com modelo real passou a rodar no CI (5/5 casos com `gpt-oss-20b`).
+- Avaliação do agente com modelo real rodada no CI antes do release: 5/5 casos com `gpt-oss-20b`.
+  O repositório não guarda chave de LLM: cada usuário coloca a própria no app, e a avaliação
+  diária só roda se alguém cadastrar o segredo `GROQ_API_KEY`.
 - Prettier e ESLint (configuração oficial do Vite para a interface; typescript-eslint para o
   Electron), `ruff` no Python, e pre-commit com Husky + lint-staged. O CI confere os três.
 - Testes novos: mapa de pastas, voz, oportunidades e discos (cobertura do backend: 80% → 82%).

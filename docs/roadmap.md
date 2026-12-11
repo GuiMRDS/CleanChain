@@ -51,7 +51,8 @@ empilhadas).
 - **Licença opcional (modelo WinRAR):** o app é igual para todos; a licença só tira o convite.
   Chave Ed25519 conferida offline ([licencas.md](licencas.md)).
 - **Lint e formatação automáticos:** Prettier, ESLint e `ruff`, com pre-commit e conferidos no CI.
-- **Avaliação diária do agente ligada** no CI (segredo `GROQ_API_KEY`): 5/5 com `gpt-oss-20b`.
+- **Avaliação do agente antes do release:** 5/5 com `gpt-oss-20b`. Sem chave de LLM no repositório
+  (cada usuário usa a sua no app); a avaliação diária só roda com o segredo `GROQ_API_KEY`.
 - **Dependências:** Electron 45.7 e afins. LangChain/LangGraph seguram a versão: as novas puxam
   `meteorjson` no lugar do `orjson`, um pacote recém-criado que só entra depois de confirmada a origem.
 
