@@ -6,6 +6,10 @@ Todas as mudanças relevantes do CleanChain ficam aqui. O formato segue o
 
 ## [Não lançado]
 
+## [1.2.0] - 2026-12-11
+
+Licença opcional, dependências atualizadas e o projeto com lint e formatação automáticos.
+
 ### Adicionado
 - **Licença opcional, no modelo WinRAR:** o app continua completo e gratuito; uma licença de
   pagamento único tira o convite ocasional (depois de 30 dias de uso, no máximo 1 vez por semana,
@@ -19,7 +23,14 @@ Todas as mudanças relevantes do CleanChain ficam aqui. O formato segue o
   desligado: erros de uso (servidor local fora do ar, chave colada errada) voltam do IPC como
   resposta e aparecem só na tela, sem parecer defeito no log.
 
+### Segurança
+- Electron 45.4 → 45.7 (correções do Chromium) e atualizações de Vite, FastAPI, Uvicorn e OpenAI.
+- LangChain/LangGraph ficam nas versões anteriores de propósito: as versões novas do `langsmith`
+  e do `langgraph-sdk` trocaram o `orjson` por um pacote recém-criado (`meteorjson`), que não
+  entra no app até a origem ser confirmada.
+
 ### Projeto
+- A avaliação diária do agente com modelo real passou a rodar no CI (5/5 casos com `gpt-oss-20b`).
 - Prettier e ESLint (configuração oficial do Vite para a interface; typescript-eslint para o
   Electron), `ruff` no Python, e pre-commit com Husky + lint-staged. O CI confere os três.
 - Testes novos: mapa de pastas, voz, oportunidades e discos (cobertura do backend: 80% → 82%).
@@ -127,6 +138,7 @@ como app desktop para Windows, macOS e Linux, e também acessível por outros as
 - Pipeline pronto para assinatura de código (Azure Artifact Signing) quando houver certificado.
 - Licença MIT.
 
+[1.2.0]: https://github.com/GuiMRDS/CleanChain/releases/tag/v1.2.0
 [1.1.0]: https://github.com/GuiMRDS/CleanChain/releases/tag/v1.1.0
 [1.0.1]: https://github.com/GuiMRDS/CleanChain/releases/tag/v1.0.1
 [1.0.0]: https://github.com/GuiMRDS/CleanChain/releases/tag/v1.0.0

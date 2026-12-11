@@ -46,6 +46,15 @@ empilhadas).
   `cleanchain-mcp` (~49 MB e um PyInstaller a menos). O modo `--mcp` entra antes de importar o
   servidor e o agente.
 
+## Feito na v1.2.0
+
+- **Licença opcional (modelo WinRAR):** o app é igual para todos; a licença só tira o convite.
+  Chave Ed25519 conferida offline ([licencas.md](licencas.md)).
+- **Lint e formatação automáticos:** Prettier, ESLint e `ruff`, com pre-commit e conferidos no CI.
+- **Avaliação diária do agente ligada** no CI (segredo `GROQ_API_KEY`): 5/5 com `gpt-oss-20b`.
+- **Dependências:** Electron 45.7 e afins. LangChain/LangGraph seguram a versão: as novas puxam
+  `meteorjson` no lugar do `orjson`, um pacote recém-criado que só entra depois de confirmada a origem.
+
 ## Fase de portfólio
 
 Concluída.
