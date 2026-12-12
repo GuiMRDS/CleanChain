@@ -28,7 +28,7 @@ function textoAtualizacao(a) {
   }
 }
 
-export default function DesktopMenu({ desktop }) {
+export default function DesktopMenu({ desktop, problemaIa, iaOk }) {
   const [aberto, setAberto] = useState(false);
   const raiz = useRef(null);
   const { chave, versao, atualizacao } = desktop;
@@ -41,7 +41,7 @@ export default function DesktopMenu({ desktop }) {
           ? 'Baixar e abrir a versão nova'
           : 'Baixar a versão nova'
         : 'Reiniciar e atualizar';
-  const alerta = pronta || desktop.precisaChave;
+  const alerta = pronta || desktop.precisaChave || Boolean(problemaIa);
 
   useEffect(() => {
     if (!aberto) return undefined;
@@ -100,8 +100,12 @@ export default function DesktopMenu({ desktop }) {
             </span>
             <span className="desktop-menu__text">
               <strong>Modelo de IA</strong>
-              <small className={desktop.precisaChave ? 'is-warn' : undefined}>
-                {chave?.configurada ? `${PROVEDOR[chave.provedor] ?? chave.provedor} · trocar` : 'não configurada · conectar'}
+              <small className={desktop.precisaChave || problemaIa ? 'is-warn' : undefined}>
+                {!chave?.configurada
+                  ? 'não configurada · conectar'
+                  : problemaIa
+                    ? `${problemaIa.texto} · trocar`
+                    : `${PROVEDOR[chave.provedor] ?? chave.provedor}${iaOk ? ' · funcionando' : ''} · trocar`}
               </small>
             </span>
           </button>

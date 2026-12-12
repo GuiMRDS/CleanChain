@@ -46,6 +46,19 @@ describe('useChat', () => {
     expect(result.current.busy).toBe(false);
   });
 
+  it('erro com motivo vai para onError; resposta sem erro chama onOk', async () => {
+    const erro = { type: 'error', text: 'limite', motivo: 'limite', ate: 123 };
+    backend(linhas(erro, { type: 'done', awaiting_approval: false }), linhas({ type: 'answer', text: 'oi' }, { type: 'done' }));
+    const onError = vi.fn();
+    const onOk = vi.fn();
+    const { result } = renderHook(() => useChat({ onError, onOk }));
+    await act(() => result.current.send('oi'));
+    expect(onError).toHaveBeenCalledWith(erro);
+    expect(onOk).not.toHaveBeenCalled();
+    await act(() => result.current.send('de novo'));
+    expect(onOk).toHaveBeenCalledTimes(1);
+  });
+
   it('comandos de tela vão para onUi', async () => {
     backend(linhas({ type: 'ui', command: 'focus_folder', args: { path: 'C:\\Videos' } }, { type: 'done' }));
     const onUi = vi.fn();

@@ -7,6 +7,9 @@ const bridge = typeof window !== 'undefined' ? window.cleanchain : undefined;
 
 export const isDesktop = Boolean(bridge);
 
+/** AI health check (desktop only; null in the browser): see useSaudeIa. Stable reference. */
+export const conferirIa = bridge?.chave?.saude ? () => bridge.chave.saude() : null;
+
 export function useDesktop() {
   const [chave, setChave] = useState(null); // { configurada, provedor } once known
   const [configAberta, setConfigAberta] = useState(false);

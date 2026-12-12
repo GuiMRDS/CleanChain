@@ -18,6 +18,14 @@ Todas as mudanças relevantes do CleanChain ficam aqui. O formato segue o
   como baixado da internet (o Gatekeeper continua conferindo) e o abre no Finder: falta só arrastar
   para Aplicativos. Esse caminho foi testado só pelo CI e pelos testes, não num Mac de verdade.
 - O Release nasce em rascunho e é publicado por `node scripts/atualizacao.mjs assinar <tag>`.
+- **Alerta da IA:** o status do agente e o menu do app avisam quando a chave foi recusada
+  (inválida ou apagada no painel do provedor), quando o limite por minuto ou do dia acabou (com a
+  hora em que libera), quando os créditos da OpenAI acabaram, quando falta conexão e, com IA
+  local, quando o Ollama/LM Studio ou o modelo escolhido não respondem. O app confere a chave ao
+  abrir, pedindo a lista de modelos (não gasta tokens). Groq e OpenAI não informam data de
+  expiração nem saldo de uma chave comum, então isso não aparece.
+- As mensagens de erro do chat dizem qual desses problemas aconteceu (antes, todo 429 virava
+  "limite por minuto").
 
 > Quem tem a v1.2.0 ou anterior ainda recebe só o aviso: baixe esta versão pela página uma última
 > vez; daí em diante, as atualizações vêm pelo app.
