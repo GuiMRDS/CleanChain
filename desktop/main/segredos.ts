@@ -69,14 +69,19 @@ export function remover(): void {
   fs.rmSync(arquivo(), { force: true });
 }
 
+/** A chave decifrada (só para o backend e para conferir com o provedor; nunca para log ou tela). */
+export function chaveAtual(): { provedor: Provedor; chave: string } | undefined {
+  const dados = ler();
+  if (!dados || !cofreSeguro().ok) return undefined;
+  try {
+    return { provedor: dados.provedor, chave: safeStorage.decryptString(Buffer.from(dados.cifrada, 'base64')) };
+  } catch {
+    return undefined; // cifrada por outro usuário/máquina: pede de novo na tela de configuração
+  }
+}
+
 /** Variáveis de ambiente para o backend (vazio se não houver chave). */
 export function envDoBackend(): Record<string, string> {
-  const dados = ler();
-  if (!dados || !cofreSeguro().ok) return {};
-  try {
-    const chave = safeStorage.decryptString(Buffer.from(dados.cifrada, 'base64'));
-    return { LLM_PROVIDER: dados.provedor, [PROVEDORES[dados.provedor].variavel]: chave };
-  } catch {
-    return {}; // cifrada por outro usuário/máquina: pede de novo na tela de configuração
-  }
+  const atual = chaveAtual();
+  return atual ? { LLM_PROVIDER: atual.provedor, [PROVEDORES[atual.provedor].variavel]: atual.chave } : {};
 }

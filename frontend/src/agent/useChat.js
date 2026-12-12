@@ -10,14 +10,15 @@ const newThread = () => crypto.randomUUID();
 // loop runs, then stream the final answer. `threadId` is the backend memory key:
 // same id = the agent remembers; reset() starts a fresh conversation.
 // onUi(event): screen commands from the agent. getUiState(): what the user sees now.
+// onError(event) / onOk(): feed the AI health alert (event.motivo: rejected key, limits…).
 //
 // Approvals: when the agent wants to delete files the loop pauses and an
 // { type: 'approval' } event arrives; the message gets an `approval` card and the
 // chat waits until decide(true|false) resumes the agent (POST /api/chat/approval).
-export function useChat({ onUi, getUiState } = {}) {
+export function useChat({ onUi, getUiState, onError, onOk } = {}) {
   const [messages, setMessages] = useState([]);
-  const hooksRef = useRef({ onUi, getUiState });
-  hooksRef.current = { onUi, getUiState };
+  const hooksRef = useRef({ onUi, getUiState, onError, onOk });
+  hooksRef.current = { onUi, getUiState, onError, onOk };
   const [busy, setBusy] = useState(false);
   const [pendingApproval, setPendingApproval] = useState(null); // agent message id
   const abortRef = useRef(null);
@@ -32,6 +33,7 @@ export function useChat({ onUi, getUiState } = {}) {
     setBusy(true);
     const controller = new AbortController();
     abortRef.current = controller;
+    let falhou = false;
     const handle = (event) => {
       if (event.type === 'answer') {
         patchAgent(agentId, (m) => ({ ...m, status: 'answering', text: m.text + event.text }));
@@ -41,12 +43,15 @@ export function useChat({ onUi, getUiState } = {}) {
           status: m.status === 'error' ? 'error' : event.awaiting_approval ? 'waiting' : 'done',
         }));
         if (event.awaiting_approval) setPendingApproval(agentId);
+        if (!falhou) hooksRef.current.onOk?.();
       } else if (event.type === 'ui') {
         hooksRef.current.onUi?.(event);
       } else if (event.type === 'approval') {
         patchAgent(agentId, (m) => ({ ...m, approval: { ...event, status: 'pending' } }));
       } else if (event.type === 'error') {
+        falhou = true;
         patchAgent(agentId, (m) => ({ ...m, status: 'error', error: event.text }));
+        hooksRef.current.onError?.(event);
       } else {
         // Resumed turns re-send the paused tool call: skip steps we already have.
         patchAgent(agentId, (m) =>
@@ -59,7 +64,10 @@ export function useChat({ onUi, getUiState } = {}) {
     try {
       await request(handle, controller.signal);
     } catch (err) {
-      if (err.name !== 'AbortError') patchAgent(agentId, (m) => ({ ...m, status: 'error', error: err.message }));
+      if (err.name !== 'AbortError') {
+        patchAgent(agentId, (m) => ({ ...m, status: 'error', error: err.message }));
+        hooksRef.current.onError?.({ type: 'error', text: err.message });
+      }
     } finally {
       setBusy(false);
     }

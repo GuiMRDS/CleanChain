@@ -254,7 +254,10 @@ empacotamento, ele só gera os instaladores como artefatos.
 | `POST` | `/api/transcribe` | Áudio (multipart `audio`) → `{text}` |
 
 Eventos do chat: `action`, `observation`, `answer` (tokens), `ui` (comando de tela),
-`approval` (cartão de confirmação), `error`, `done`.
+`approval` (cartão de confirmação), `error`, `done`. O `error` pode trazer `motivo`
+(`chave_invalida`, `limite`, `limite_diario`, `sem_credito`, `sem_conexao`, `provedor_instavel`,
+`local_fora`) e `ate` (epoch ms em que o limite libera), de `app/erros_llm.py`: a interface usa
+para o alerta da IA.
 
 No app desktop, tudo menos `/health` e `/bootstrap` exige o cookie de sessão (401 sem ele).
 As rotas `/api/mcp/*` exigem, em vez do cookie, o token MCP — e só com a integração ligada.

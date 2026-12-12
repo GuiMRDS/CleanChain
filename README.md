@@ -106,6 +106,15 @@ Na primeira abertura, escolha onde o modelo do agente roda:
 - **Atualizações:** o app baixa e instala a versão nova pelo menu do app (só versões assinadas
   pelo CleanChain). No `.deb`, o sistema pede a sua senha na hora de instalar.
 
+#### Alerta da IA
+
+O status do agente (no alto da tela) e o menu do app avisam quando a IA não vai responder: chave
+recusada pelo provedor (inválida ou apagada), limite por minuto ou do dia atingido (com a hora em
+que libera), créditos esgotados (OpenAI), sem conexão, ou, com IA local, Ollama/LM Studio fora do
+ar ou modelo removido. A chave é conferida ao abrir o app, sem gastar tokens. Groq e OpenAI não
+informam data de expiração nem saldo de uma chave comum; se uma chave deixar de valer, o alerta
+aparece na primeira conferência ou conversa.
+
 #### Onde ficam os dados
 
 | Sistema | Pasta (scans, chave cifrada e `logs/`) |
