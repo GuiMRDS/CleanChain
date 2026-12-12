@@ -65,8 +65,9 @@ Na primeira abertura, escolha onde o modelo do agente roda:
 
 1. Baixe e execute o `.exe`. Ele instala só para o seu usuário (não pede administrador) e cria
    atalhos na área de trabalho e no menu Iniciar.
-2. Atualizações: o menu do app avisa quando sai uma versão nova e abre a página de download.
-   (A atualização automática volta quando os instaladores tiverem assinatura de código.)
+2. Atualizações: o app baixa a versão nova sozinho e, no menu do app, **Reiniciar e atualizar**
+   instala na hora (ou ela é instalada quando você fechar o app). Sem passar pelo navegador: o
+   app só aceita versões assinadas pelo CleanChain.
 
 > **Instalador sem assinatura de código.**
 > - **SmartScreen** ("O Windows protegeu o computador"): **Mais informações › Executar assim mesmo**.
@@ -102,7 +103,8 @@ Na primeira abertura, escolha onde o modelo do agente roda:
 - **Cofre de senhas:** a chave do LLM fica no GNOME Keyring ou no KWallet. **Sem um deles, o
   app não salva a chave** (seria texto puro) e explica isso na tela; instale com
   `sudo apt install gnome-keyring` e abra o app de novo.
-- **Atualizações:** o menu do app avisa quando sai uma versão nova e abre a página de download.
+- **Atualizações:** o app baixa e instala a versão nova pelo menu do app (só versões assinadas
+  pelo CleanChain). No `.deb`, o sistema pede a sua senha na hora de instalar.
 
 #### Alerta da IA
 

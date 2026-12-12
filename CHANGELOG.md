@@ -8,6 +8,13 @@ Todas as mudanças relevantes do CleanChain ficam aqui. O formato segue o
 
 ### Adicionado
 
+- **Atualização pelo próprio app no Windows e no Linux**, sem abrir o GitHub: o app baixa a versão
+  nova e instala com **Reiniciar e atualizar** (ou ao fechar). Sem assinatura de código, ele só
+  aceita uma versão assinada com a chave Ed25519 das atualizações, que fica fora do GitHub
+  (`atualizacao-assinada.json` em cada Release): uma conta do GitHub invadida não consegue
+  publicar uma atualização que os apps instalem. No `.deb`, o sistema pede a senha ao instalar.
+  O macOS continua avisando e abrindo a página de download até ter a assinatura da Apple.
+- O Release nasce em rascunho e é publicado por `node scripts/atualizacao.mjs assinar <tag>`.
 - **Alerta da IA:** o status do agente e o menu do app avisam quando a chave foi recusada
   (inválida ou apagada no painel do provedor), quando o limite por minuto ou do dia acabou (com a
   hora em que libera), quando os créditos da OpenAI acabaram, quando falta conexão e, com IA
@@ -16,6 +23,9 @@ Todas as mudanças relevantes do CleanChain ficam aqui. O formato segue o
   expiração nem saldo de uma chave comum, então isso não aparece.
 - As mensagens de erro do chat dizem qual desses problemas aconteceu (antes, todo 429 virava
   "limite por minuto").
+
+> Quem tem a v1.2.0 ou anterior ainda recebe só o aviso: baixe esta versão pela página uma última
+> vez; daí em diante, as atualizações vêm pelo app.
 
 ## [1.2.0] - 2026-12-11
 

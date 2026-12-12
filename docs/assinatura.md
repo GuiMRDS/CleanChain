@@ -68,8 +68,10 @@ autoridade escolhida; o resto (o que assinar e a conferência final) continua ig
    conferir todos os binários" lista o que foi assinado.
 
 Importante: o primeiro release **assinado** muda o publicador esperado pelas atualizações.
-Quem tiver uma versão sem assinatura instalada é **avisado** da versão nova (builds sem
-assinatura não se atualizam sozinhos) e instala a assinada pelo navegador; daí em diante, a
+Sem assinatura de código, o app do Windows já se atualiza pelo próprio app, conferindo a
+assinatura própria das atualizações (`atualizacao-assinada.json`, ver `docs/desenvolvimento.md`).
+Por isso continue assinando as atualizações mesmo depois de ligar a assinatura de código: quem
+tiver uma versão sem assinatura instalada só aceita a versão nova com ela. Daí em diante, a
 atualização é automática e só aceita versões assinadas pelo mesmo publicador.
 
 ## Ativar no macOS (Apple Developer ID + notarização)
@@ -104,8 +106,12 @@ assim* na primeira vez e o app não se atualiza sozinho. Com ela, o app abre dir
 Fica ligada **só no build assinado**. O Release grava `"cleanchainAssinado": true` no
 `package.json` do app apenas quando assina todos os binários daquele sistema (e confere antes
 de publicar); `desktop/main/plataforma.ts` (`buildAssinado`) lê essa marca. Sem ela
-(desenvolvimento, builds sem certificado, Linux), o app só avisa que há versão nova. Um teste de
-invariante (`test_so_o_build_assinado_atualiza_sozinho`) impede que a marca vá para outro lugar.
+(builds sem certificado do Windows, Linux), o app usa o modo **verificado**: baixa e instala pelo
+próprio app, mas só uma versão com a assinatura própria das atualizações
+(`atualizacao-assinada.json`, feita fora do GitHub — ver `docs/desenvolvimento.md`); no macOS sem
+a assinatura da Apple, só avisa que há versão nova. Os testes de invariante
+`test_so_o_build_assinado_atualiza_sozinho` e
+`test_sem_assinatura_de_codigo_so_instala_o_que_a_chave_propria_assinou` protegem as duas regras.
 
 Ao ativar a assinatura do Windows, tire também o teto do `ormsgpack` do
 `backend/pyproject.toml` (ele existe só porque o Smart App Control bloqueia a DLL sem

@@ -277,7 +277,8 @@ def test_so_o_build_assinado_atualiza_sozinho():
     # atualização automática depende da marca "cleanchainAssinado", que só o Release grava, e só
     # no caminho em que assina todos os binários (e confere antes de publicar).
     texto = (DESKTOP / "main" / "plataforma.ts").read_text(encoding="utf-8")
-    assert "if (!buildAssinado()) return 'manual';" in texto
+    assert "if (buildAssinado() && (SISTEMA === 'windows' || SISTEMA === 'macos')) return 'automatica';" in texto
+    assert texto.count("return 'automatica'") == 1
     assert "pacote?.cleanchainAssinado === true" in texto
 
     pacote = json.loads((DESKTOP / "package.json").read_text(encoding="utf-8"))
@@ -288,6 +289,29 @@ def test_so_o_build_assinado_atualiza_sozinho():
     # As linhas logo antes da marca: ela só é gravada dentro do "se assinou".
     antes = release.split("cleanchainAssinado=true")[0].splitlines()[-3:]
     assert any('if [ "$ASSINAR" = "true" ] || [ "$ASSINAR_MAC" = "true" ]; then' in linha for linha in antes)
+
+
+def test_sem_assinatura_de_codigo_so_instala_o_que_a_chave_propria_assinou():
+    # Modo "verificada" (Windows sem assinatura de código, Linux): o app baixa e instala, mas só
+    # depois de conferir a assinatura Ed25519 do Release, feita fora do GitHub
+    # (desktop/main/atualizacao-regras.ts, testes em desktop/tests/atualizacao.spec.ts).
+    texto = (DESKTOP / "main" / "atualizacao.ts").read_text(encoding="utf-8")
+    assert "autoUpdater.autoDownload = MODO === 'automatica';" in texto  # nunca baixa sem conferir
+    assert "autoUpdater.disableDifferentialDownload = true;" in texto  # o sha512 assinado é do arquivo inteiro
+    # Um único downloadUpdate, e ele vem depois do conferir(...) e da versão conferida.
+    assert texto.count("downloadUpdate(") == 1
+    corpo = texto.split("async function conferirEBaixar")[1]
+    assert corpo.index("conferir(conteudo, info, CHAVE_PUBLICA)") < corpo.index("versaoConferida = info.version") < corpo.index(
+        "downloadUpdate("
+    )
+    # Instalar ao fechar é desligado se a versão baixada não for a conferida.
+    assert "info.version !== versaoConferida" in texto
+
+    # O Release nasce em rascunho: só fica visível para os apps depois de assinado
+    # (desktop/scripts/atualizacao.mjs assina e publica).
+    release = (RAIZ / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
+    assert "gh release create" in release and "--draft" in release.split("gh release create")[1].splitlines()[0]
+    assert "atualizacao-privada" not in release  # a chave privada nunca passa pelo GitHub
 
 
 def test_certificado_da_apple_so_existe_quando_ha_assinatura():

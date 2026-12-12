@@ -206,7 +206,23 @@ Cada sistema gera os próprios instaladores (o backend do PyInstaller não é mu
 em `desktop/release/`: `.exe` no Windows, `.dmg`/`.zip` no macOS e `.AppImage`/`.deb` no
 Linux. Para publicar, suba a versão em `desktop/package.json` e crie a tag igual (ex.:
 `v1.0.1`): o workflow **Release** roda nos três sistemas (testes, PyInstaller, fumaça com o
-backend empacotado e com o app final) e, só se os três passarem, publica tudo num Release.
+backend empacotado e com o app final) e, só se os três passarem, cria o Release **em
+rascunho**. Para publicar, assine as atualizações (precisa da chave em
+`~/.cleanchain/atualizacao-privada.pem` e do `gh` autenticado):
+
+```sh
+cd desktop
+npm run build:ts
+node scripts/atualizacao.mjs assinar v1.3.0
+```
+
+O script baixa os `latest*.yml` do rascunho, assina a versão e o sha512 de cada instalador com
+Ed25519, envia `atualizacao-assinada.json` e publica o Release. Sem assinatura de código, o app
+(Windows e Linux) só baixa e instala uma versão com essa assinatura
+(`desktop/main/atualizacao-regras.ts`); sem ela, só avisa e abre a página. Guarde uma cópia da
+chave privada em lugar seguro: sem ela, os apps instalados não aceitam mais atualizações pelo
+app. Não rode `atualizacao.mjs chaves` de novo (o script se recusa a sobrescrever a chave).
+
 Disparado à mão (Actions › Release › Run workflow) ou em pull requests que mexem no
 empacotamento, ele só gera os instaladores como artefatos.
 
