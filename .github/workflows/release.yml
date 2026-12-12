@@ -15,6 +15,10 @@ name: Release
 #   macOS    Apple Developer ID + notarização — variável APPLE_SIGNING_IDENTITY e segredos APPLE_*
 # Só o build assinado leva "cleanchainAssinado" no package.json do app: é o que religa a
 # atualização automática (desktop/main/plataforma.ts).
+#
+# O Release nasce em RASCUNHO. Para publicar, quem tem a chave das atualizações (fora do GitHub)
+# roda `cd desktop && node scripts/atualizacao.mjs assinar <tag>`: assina os latest*.yml, envia
+# atualizacao-assinada.json e publica. Sem assinatura de código, o app só instala o que ela assinou.
 on:
   push:
     tags: ['v*']
@@ -258,4 +262,6 @@ jobs:
           - **Linux**: .deb (recomendado no Ubuntu 24.04+) ou .AppImage.
 
           Instruções completas: https://github.com/${GITHUB_REPOSITORY}#instalação"
-          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "CleanChain $GITHUB_REF_NAME" --notes "$notas" ./*
+          # Rascunho: os apps instalados só enxergam a versão depois que ela for assinada e publicada
+          # por quem tem a chave das atualizações (cd desktop && node scripts/atualizacao.mjs assinar <tag>).
+          gh release create "$GITHUB_REF_NAME" --draft --repo "$GITHUB_REPOSITORY" --title "CleanChain $GITHUB_REF_NAME" --notes "$notas" ./*

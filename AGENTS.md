@@ -178,7 +178,8 @@ Chaves no `.env` da raiz ou `backend/.env`: `GROQ_API_KEY` ou `OPENAI_API_KEY`
   (`taskkill /T /F` × SIGTERM/SIGKILL no grupo), nome do executável, opções da janela
   (botões à esquerda no macOS), menu nativo (no macOS: app, Editar, Janela), fechar
   a janela encerra ou não, cofre da chave (no Linux recusa `basic_text`), microfone no
-  macOS e modo de atualização (automática só no build assinado, `buildAssinado`; senão, só avisa).
+  macOS e modo de atualização (`automatica` no build assinado, `buildAssinado`; `verificada` no
+  Windows sem assinatura e no Linux; `manual`, só avisa, no macOS sem a assinatura da Apple).
 - `main/backend.ts` — porta livre + token aleatório, `spawn` com variáveis de ambiente,
   espera `/health`, logs no `electron-log`, encerra pela `plataforma.ts`.
 - `main/segredos.ts` — chave com `safeStorage` em `userData/segredos.json`.
@@ -191,7 +192,11 @@ Chaves no `.env` da raiz ou `backend/.env`: `GROQ_API_KEY` ou `OPENAI_API_KEY`
   `app:versao|abrirLogs|reiniciarServico|atualizacao|verificarAtualizacoes|instalarAtualizacao`
   e o evento `atualizacao:estado`; cada canal diz quem pode chamar (interface do app e/ou
   a tela local) e valida os argumentos.
-- `main/atualizacao.ts` — estado da atualização automática, mostrado no menu do app.
+- `main/atualizacao.ts` — estado da atualização, mostrado no menu do app. No modo `verificada`
+  só baixa depois de conferir `atualizacao-assinada.json` do Release com a chave pública de
+  `atualizacao-chave-publica.ts` (`atualizacao-regras.ts`; testes em `tests/atualizacao.spec.ts`).
+  O Release nasce em rascunho; `scripts/atualizacao.mjs assinar <tag>` assina e publica (chave
+  privada em `~/.cleanchain/`, fora do repositório).
 - `main/licenca.ts` + `main/licenca-regras.ts` — licença opcional (modelo WinRAR): o app é igual
   para todos; a licença só tira o convite. Chave `CC1-…` assinada com Ed25519, conferida offline
   com `licenca-chave-publica.ts`; a chave privada fica fora do repositório (`docs/licencas.md`).
