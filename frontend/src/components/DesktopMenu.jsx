@@ -12,11 +12,14 @@ function textoAtualizacao(a) {
     case 'atualizado':
       return 'você está na versão mais recente';
     case 'baixando':
-      return `baixando a versão ${a.versao}…`;
+      return a.progresso ? `baixando a versão ${a.versao}… ${a.progresso}%` : `baixando a versão ${a.versao}…`;
     case 'pronta':
       return `versão ${a.versao} pronta para instalar`;
     case 'disponivel':
-      return `versão ${a.versao} disponível para baixar`;
+      return a.dmg ? `versão ${a.versao} conferida · baixa e abre aqui` : `versão ${a.versao} disponível para baixar`;
+    case 'aberto':
+      // macOS without Apple's signature: the app can't replace itself; the user drags it.
+      return `arraste o CleanChain para Aplicativos e abra de novo (${a.arquivo})`;
     case 'erro':
     case 'indisponivel':
       return a.mensagem;
@@ -29,8 +32,15 @@ export default function DesktopMenu({ desktop }) {
   const [aberto, setAberto] = useState(false);
   const raiz = useRef(null);
   const { chave, versao, atualizacao } = desktop;
-  const pronta = atualizacao?.estado === 'pronta' || atualizacao?.estado === 'disponivel';
-  const rotuloAtualizar = atualizacao?.estado === 'disponivel' ? 'Baixar a versão nova' : 'Reiniciar e atualizar';
+  const pronta = ['pronta', 'disponivel', 'aberto'].includes(atualizacao?.estado);
+  const rotuloAtualizar =
+    atualizacao?.estado === 'aberto'
+      ? 'Mostrar o instalador de novo'
+      : atualizacao?.estado === 'disponivel'
+        ? atualizacao.dmg
+          ? 'Baixar e abrir a versão nova'
+          : 'Baixar a versão nova'
+        : 'Reiniciar e atualizar';
   const alerta = pronta || desktop.precisaChave;
 
   useEffect(() => {

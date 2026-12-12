@@ -8,6 +8,7 @@
 // (desktop/scripts/atualizacao.mjs). O app só baixa se a assinatura conferir com a chave PÚBLICA
 // embutida e os hashes forem exatamente os do latest*.yml que ele vai usar.
 import crypto from 'node:crypto';
+import fs from 'node:fs';
 
 export const ARQUIVO_ASSINADO = 'atualizacao-assinada.json';
 const TAMANHO_MAXIMO = 64 * 1024;
@@ -104,4 +105,56 @@ function arquivosDe(info: InfoDaVersao): Array<{ url: string; sha512: string }> 
       throw new Error(`Arquivo sem sha512 na versão ${info.version}.`);
     return { url, sha512 };
   });
+}
+
+/**
+ * macOS sem a assinatura da Apple: o .dmg da versão (o mesmo `files` que `conferir` aprovou).
+ * Só um nome de arquivo simples, sem pastas nem caracteres estranhos (vira caminho em Downloads).
+ */
+export function dmgDaVersao(info: InfoDaVersao): { url: string; sha512: string } | undefined {
+  const dmg = (info.files ?? []).find((f) => /^[\w.-]+\.dmg$/.test(f.url) && !f.url.startsWith('.'));
+  return dmg?.sha512 ? { url: dmg.url, sha512: dmg.sha512 } : undefined;
+}
+
+const ARQUIVO_MAXIMO = 1024 * 1024 * 1024; // 1 GiB: o .dmg tem ~160 MB
+
+/**
+ * Grava a resposta em `<destino>.parcial` calculando o sha512 e só renomeia para `destino` se ele
+ * for o esperado (o assinado). Em qualquer falha, apaga o parcial e lança. `aoProgresso` recebe 0–100.
+ */
+export async function salvarConferindo(
+  resposta: Response,
+  destino: string,
+  sha512: string,
+  aoProgresso: (progresso: number) => void = () => {}
+): Promise<void> {
+  const parcial = `${destino}.parcial`;
+  try {
+    if (!resposta.ok || !resposta.body) throw new Error(`HTTP ${resposta.status}`);
+    const total = Number(resposta.headers.get('content-length')) || 0;
+    const hash = crypto.createHash('sha512');
+    const saida = fs.createWriteStream(parcial, { mode: 0o644 });
+    let recebido = 0;
+    let ultimo = 0;
+    try {
+      for await (const pedaco of resposta.body as unknown as AsyncIterable<Uint8Array>) {
+        recebido += pedaco.length;
+        if (recebido > ARQUIVO_MAXIMO) throw new Error('arquivo grande demais');
+        hash.update(pedaco);
+        if (!saida.write(pedaco)) await new Promise((r) => saida.once('drain', r));
+        const progresso = total ? Math.min(100, Math.floor((recebido / total) * 100)) : 0;
+        if (progresso >= ultimo + 2) {
+          ultimo = progresso;
+          aoProgresso(progresso);
+        }
+      }
+    } finally {
+      await new Promise((r) => saida.end(r));
+    }
+    if (hash.digest('base64') !== sha512) throw new Error('sha512 diferente do assinado');
+    fs.renameSync(parcial, destino);
+  } catch (err) {
+    fs.rmSync(parcial, { force: true });
+    throw err;
+  }
 }

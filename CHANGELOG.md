@@ -13,7 +13,10 @@ Todas as mudanças relevantes do CleanChain ficam aqui. O formato segue o
   aceita uma versão assinada com a chave Ed25519 das atualizações, que fica fora do GitHub
   (`atualizacao-assinada.json` em cada Release): uma conta do GitHub invadida não consegue
   publicar uma atualização que os apps instalem. No `.deb`, o sistema pede a senha ao instalar.
-  O macOS continua avisando e abrindo a página de download até ter a assinatura da Apple.
+  No macOS (sem a assinatura da Apple, o sistema não deixa o app se substituir), **Baixar e abrir
+  a versão nova** baixa o `.dmg` para Downloads, confere com a mesma assinatura e o sha512, marca
+  como baixado da internet (o Gatekeeper continua conferindo) e o abre no Finder: falta só arrastar
+  para Aplicativos. Esse caminho foi testado só pelo CI e pelos testes, não num Mac de verdade.
 - O Release nasce em rascunho e é publicado por `node scripts/atualizacao.mjs assinar <tag>`.
 
 > Quem tem a v1.2.0 ou anterior ainda recebe só o aviso: baixe esta versão pela página uma última

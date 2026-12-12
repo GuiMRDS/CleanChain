@@ -232,13 +232,29 @@ function buildAssinado(): boolean {
  *  - 'verificada': baixa e instala pelo app, mas só uma versão assinada com a chave própria das
  *    atualizações (atualizacao-regras.ts) — Windows sem assinatura de código e Linux (AppImage;
  *    no .deb o sistema pede a senha de administrador ao instalar);
- *  - 'manual': só avisa e abre a página de downloads — macOS sem a assinatura da Apple, que não
- *    deixa o app se substituir.
+ *  - 'dmg': macOS sem a assinatura da Apple, que não deixa o app se substituir. O app baixa o .dmg,
+ *    confere com a mesma assinatura própria, marca como baixado da internet (o Gatekeeper continua
+ *    conferindo) e abre no Finder; quem instala é a pessoa, arrastando para Aplicativos.
  */
-export function modoDeAtualizacao(): 'automatica' | 'verificada' | 'manual' {
+export function modoDeAtualizacao(): 'automatica' | 'verificada' | 'dmg' {
   if (buildAssinado() && (SISTEMA === 'windows' || SISTEMA === 'macos')) return 'automatica';
-  if (SISTEMA === 'windows' || SISTEMA === 'linux') return 'verificada';
-  return 'manual';
+  if (SISTEMA === 'macos') return 'dmg';
+  return 'verificada';
+}
+
+/**
+ * Marca um arquivo baixado pelo app como vindo da internet, como o Safari faz (macOS: atributo
+ * com.apple.quarantine). Sem isso, o app de dentro do .dmg abriria sem passar pelo Gatekeeper.
+ * Nos outros sistemas não faz nada. Lança se não conseguir: melhor não abrir do que abrir sem a marca.
+ */
+export async function marcarComoBaixado(arquivo: string): Promise<void> {
+  if (SISTEMA !== 'macos') return;
+  const quando = Math.floor(Date.now() / 1000).toString(16);
+  await new Promise<void>((resolve, reject) =>
+    execFile('xattr', ['-w', 'com.apple.quarantine', `0081;${quando};CleanChain;`, arquivo], (err) =>
+      err ? reject(err) : resolve()
+    )
+  );
 }
 
 export const PAGINA_DE_DOWNLOADS = 'https://github.com/GuiMRDS/CleanChain/releases/latest';

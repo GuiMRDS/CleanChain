@@ -2,9 +2,12 @@
 // (não abre o app).
 import { expect, test } from '@playwright/test';
 import crypto from 'node:crypto';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { CHAVE_PUBLICA } from '../main/atualizacao-chave-publica';
 import { CHAVE_PUBLICA as CHAVE_DAS_LICENCAS } from '../main/licenca-chave-publica';
-import { assinar, conferir, InfoDaVersao, manifestoDe } from '../main/atualizacao-regras';
+import { assinar, conferir, dmgDaVersao, InfoDaVersao, manifestoDe, salvarConferindo } from '../main/atualizacao-regras';
 
 const { privateKey, publicKey } = crypto.generateKeyPairSync('ed25519');
 
@@ -69,4 +72,43 @@ test('a chave pública do app é Ed25519, própria das atualizações e não ace
   expect(crypto.createPublicKey(CHAVE_PUBLICA).asymmetricKeyType).toBe('ed25519');
   expect(CHAVE_PUBLICA).not.toBe(CHAVE_DAS_LICENCAS);
   expect(() => conferir(assinar(manifestoDe([windows]), privateKey), windows, CHAVE_PUBLICA)).toThrow('não confere');
+});
+
+test('macOS: acha o .dmg da versão e recusa nomes que viram caminhos estranhos', () => {
+  const mac: InfoDaVersao = {
+    version: '1.3.0',
+    files: [
+      { url: 'CleanChain-1.3.0-mac-arm64.zip', sha512: 'zip==' },
+      { url: 'CleanChain-1.3.0-mac-arm64.dmg', sha512: 'dmg==' },
+    ],
+  };
+  expect(dmgDaVersao(mac)).toEqual({ url: 'CleanChain-1.3.0-mac-arm64.dmg', sha512: 'dmg==' });
+  expect(dmgDaVersao({ version: '1.3.0', files: [{ url: '../../x.dmg', sha512: 'a' }] })).toBeUndefined();
+  expect(dmgDaVersao({ version: '1.3.0', files: [{ url: '.oculto.dmg', sha512: 'a' }] })).toBeUndefined();
+  expect(dmgDaVersao({ version: '1.3.0', files: [{ url: 'x.dmg' }] })).toBeUndefined();
+  expect(dmgDaVersao(windows)).toBeUndefined();
+  // O .dmg conferido é o mesmo que a assinatura cobre.
+  expect(() => conferir(assinar(manifestoDe([mac]), privateKey), mac, publicKey)).not.toThrow();
+});
+
+test('download do .dmg: só ganha o nome final com o sha512 assinado; senão, nada fica para trás', async () => {
+  const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'cc-dmg-'));
+  try {
+    const bytes = crypto.randomBytes(300_000);
+    const sha512 = crypto.createHash('sha512').update(bytes).digest('base64');
+    const resposta = () => new Response(bytes, { headers: { 'content-length': String(bytes.length) } });
+    const destino = path.join(pasta, 'CleanChain-1.3.0-mac-arm64.dmg');
+
+    const progressos: number[] = [];
+    await salvarConferindo(resposta(), destino, sha512, (p) => progressos.push(p));
+    expect(fs.readFileSync(destino).equals(bytes)).toBe(true);
+    expect(progressos.at(-1)).toBe(100);
+
+    const outro = path.join(pasta, 'adulterado.dmg');
+    await expect(salvarConferindo(resposta(), outro, 'outro-hash==')).rejects.toThrow('sha512');
+    await expect(salvarConferindo(new Response('x', { status: 404 }), outro, sha512)).rejects.toThrow('HTTP 404');
+    expect(fs.readdirSync(pasta)).toEqual(['CleanChain-1.3.0-mac-arm64.dmg']); // nem o .parcial sobra
+  } finally {
+    fs.rmSync(pasta, { recursive: true, force: true });
+  }
 });

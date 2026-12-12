@@ -219,7 +219,12 @@ node scripts/atualizacao.mjs assinar v1.3.0
 O script baixa os `latest*.yml` do rascunho, assina a versão e o sha512 de cada instalador com
 Ed25519, envia `atualizacao-assinada.json` e publica o Release. Sem assinatura de código, o app
 (Windows e Linux) só baixa e instala uma versão com essa assinatura
-(`desktop/main/atualizacao-regras.ts`); sem ela, só avisa e abre a página. Guarde uma cópia da
+(`desktop/main/atualizacao-regras.ts`); sem ela, só avisa e abre a página. No macOS sem a
+assinatura da Apple (modo `dmg`), o app baixa o `.dmg` ao clicar, confere a assinatura e o
+sha512, grava a marca `com.apple.quarantine` (o Gatekeeper continua conferindo) e o abre no
+Finder; a pessoa arrasta o app para Aplicativos. **Esse caminho do macOS ainda não foi testado
+num Mac de verdade** (só os testes de `desktop/tests/atualizacao.spec.ts` e o CI): confira na
+primeira versão publicada com ele, atualizando a partir dela. Guarde uma cópia da
 chave privada em lugar seguro: sem ela, os apps instalados não aceitam mais atualizações pelo
 app. Não rode `atualizacao.mjs chaves` de novo (o script se recusa a sobrescrever a chave).
 

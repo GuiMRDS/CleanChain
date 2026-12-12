@@ -109,7 +109,8 @@ de publicar); `desktop/main/plataforma.ts` (`buildAssinado`) lê essa marca. Sem
 (builds sem certificado do Windows, Linux), o app usa o modo **verificado**: baixa e instala pelo
 próprio app, mas só uma versão com a assinatura própria das atualizações
 (`atualizacao-assinada.json`, feita fora do GitHub — ver `docs/desenvolvimento.md`); no macOS sem
-a assinatura da Apple, só avisa que há versão nova. Os testes de invariante
+a assinatura da Apple, baixa o `.dmg` conferido e o abre no Finder (a pessoa arrasta para
+Aplicativos). Os testes de invariante
 `test_so_o_build_assinado_atualiza_sozinho` e
 `test_sem_assinatura_de_codigo_so_instala_o_que_a_chave_propria_assinou` protegem as duas regras.
 
