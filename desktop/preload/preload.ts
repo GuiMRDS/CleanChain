@@ -10,6 +10,7 @@ const CANAIS = {
   chaveModelosLocais: 'chave:modelosLocais',
   chaveUsarLocal: 'chave:usarLocal',
   chaveUsarNuvem: 'chave:usarNuvem',
+  chaveSaude: 'chave:saude',
   versao: 'app:versao',
   abrirLogs: 'app:abrirLogs',
   reiniciarServico: 'app:reiniciarServico',
@@ -54,6 +55,8 @@ contextBridge.exposeInMainWorld('cleanchain', {
         porta: porta === undefined ? undefined : Number(porta),
       }),
     usarNuvem: () => chamar(CANAIS.chaveUsarNuvem),
+    /** Alerta da IA: confere a chave (ou o servidor local) sem gastar tokens; nunca devolve a chave. */
+    saude: () => chamar(CANAIS.chaveSaude),
   },
   app: {
     versao: (): Promise<string> => chamar(CANAIS.versao),

@@ -6,6 +6,17 @@ Todas as mudanças relevantes do CleanChain ficam aqui. O formato segue o
 
 ## [Não lançado]
 
+### Adicionado
+
+- **Alerta da IA:** o status do agente e o menu do app avisam quando a chave foi recusada
+  (inválida ou apagada no painel do provedor), quando o limite por minuto ou do dia acabou (com a
+  hora em que libera), quando os créditos da OpenAI acabaram, quando falta conexão e, com IA
+  local, quando o Ollama/LM Studio ou o modelo escolhido não respondem. O app confere a chave ao
+  abrir, pedindo a lista de modelos (não gasta tokens). Groq e OpenAI não informam data de
+  expiração nem saldo de uma chave comum, então isso não aparece.
+- As mensagens de erro do chat dizem qual desses problemas aconteceu (antes, todo 429 virava
+  "limite por minuto").
+
 ## [1.2.0] - 2026-12-11
 
 Licença opcional, dependências atualizadas e o projeto com lint e formatação automáticos.

@@ -18,6 +18,7 @@ from collections.abc import Iterator
 from langchain_core.messages import AIMessage, AIMessageChunk, ToolMessage
 from langgraph.types import Command
 
+from app import erros_llm
 from app.config import sem_segredos
 from app.caminhos_llm import expandir, ocultar
 from app.files import preview_deletion
@@ -172,7 +173,8 @@ def stream_events(
                         if isinstance(data, dict) and data.get(UI_COMMAND_KEY):
                             yield {"type": "ui", **expandir(data[UI_COMMAND_KEY])}  # o front aplica na tela (caminho real)
     except Exception as err:  # o erro vira evento; quem consome decide como mostrar
-        yield {"type": "error", "text": _friendly_error(err)}
+        conhecido = erros_llm.classificar(err)  # chave recusada, limite, créditos, conexão
+        yield conhecido.evento() if conhecido else {"type": "error", "text": _friendly_error(err)}
     yield {"type": "done", "awaiting_approval": awaiting}
 
 
@@ -180,8 +182,8 @@ def _friendly_error(err: Exception) -> str:
     """Mensagens de erro curtas para o chat (os detalhes ficam no log do servidor), sem segredos."""
     name = type(err).__name__
     text = sem_segredos(str(err))
-    if "RateLimit" in name or "rate_limit" in text or "429" in text:
+    if "429" in text:
         return "O modelo atingiu o limite de uso por minuto. Espere uns segundos e tente de novo."
     if "GraphRecursion" in name:
         return "O agente deu voltas demais nesta resposta e parei por segurança. Tente reformular o pedido."
-    return f"{name}: {text[:300]}"
+    return erros_llm.texto_generico(err)

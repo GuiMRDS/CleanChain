@@ -2,8 +2,8 @@ import { bytesLabel, formatCount } from '../agent/format.js';
 import './AgentStatus.css';
 
 // Top-right pill reflecting what the agent is doing right now.
-// Priority: chat reasoning > disk scan > scan result > idle.
-export default function AgentStatus({ scan, thinking, currentTool, awaitingApproval }) {
+// Priority: approval > chat reasoning > disk scan > AI problem (key, limits…) > scan result > idle.
+export default function AgentStatus({ scan, thinking, currentTool, awaitingApproval, problemaIa }) {
   let state;
   if (awaitingApproval) {
     state = { kind: 'error', label: 'agente pausado ·', detail: 'aguardando sua confirmação' };
@@ -17,6 +17,8 @@ export default function AgentStatus({ scan, thinking, currentTool, awaitingAppro
       isPath: true,
       extra: `${formatCount(scan.progress?.files ?? 0)} arq.`,
     };
+  } else if (problemaIa) {
+    state = { kind: 'error', label: 'IA com problema ·', detail: problemaIa.texto };
   } else if (scan.phase === 'done') {
     state = {
       kind: 'idle',

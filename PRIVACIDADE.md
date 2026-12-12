@@ -51,7 +51,7 @@ conversa só com o programa local, em `127.0.0.1` (endereços de outras máquina
 microfone fica desligado. O resto desta seção vale para a IA na nuvem.
 
 Só quando você conversa com o agente ou usa o microfone, e só para o provedor cuja chave você
-configurou:
+configurou (mais a conferência da chave, abaixo):
 
 - **Chat:** o texto que você escreve; a pasta aberta no mapa naquele momento; quais pastas
   comuns existem (Downloads, Documentos…); e o que o agente consulta para responder, como
@@ -61,6 +61,9 @@ configurou:
   exemplo, `~\Downloads` em vez de `C:\Users\<seu nome>\Downloads`). O app troca de volta pelo
   caminho real só no seu computador, antes de qualquer ação.
 - **Voz:** o áudio gravado enquanto você segura o botão de microfone, para ser transcrito.
+- **Conferência da chave:** ao abrir o app (e depois de um erro no chat), o app pede ao provedor
+  a lista de modelos com a sua chave, para avisar se ela foi recusada ou se um limite acabou. Esse
+  pedido não leva nada seu além da chave e não gasta tokens.
 
 Esse conteúdo segue a política de privacidade do provedor escolhido:
 [Groq](https://groq.com/privacy-policy/) ou [OpenAI](https://openai.com/policies/privacy-policy/).

@@ -18,7 +18,8 @@ import PropostaMcp from './components/PropostaMcp.jsx';
 import { usePropostasMcp } from './agent/usePropostasMcp.js';
 import { useFilaDeTela } from './agent/useFilaDeTela.js';
 import { useChat } from './agent/useChat.js';
-import { useDesktop } from './agent/useDesktop.js';
+import { conferirIa, useDesktop } from './agent/useDesktop.js';
+import { useSaudeIa } from './agent/useSaudeIa.js';
 import { useScan } from './agent/useScan.js';
 import { useDrives } from './agent/useDrives.js';
 import { bytesLabel, formatCount } from './agent/format.js';
@@ -69,8 +70,12 @@ export default function App() {
     openFolderRef.current = path;
   }, []);
 
+  // AI health alert: rejected key, limits, credits, connection (checked on open + chat errors).
+  const saudeIa = useSaudeIa(conferirIa);
   const { messages, busy, send, reset, decide, awaitingApproval } = useChat({
     onUi: handleUi,
+    onError: saudeIa.aoErroDoChat,
+    onOk: saudeIa.aoRespostaOk,
     getUiState: () => ({ open_folder: openFolderRef.current }),
   });
   const cardsRowRef = useRef(null);
@@ -170,8 +175,14 @@ export default function App() {
         cleanchain
       </header>
 
-      <AgentStatus scan={scan} thinking={busy} currentTool={currentTool} awaitingApproval={awaitingApproval} />
-      {desktop.desktop && <DesktopMenu desktop={desktop} />}
+      <AgentStatus
+        scan={scan}
+        thinking={busy}
+        currentTool={currentTool}
+        awaitingApproval={awaitingApproval}
+        problemaIa={saudeIa.problema}
+      />
+      {desktop.desktop && <DesktopMenu desktop={desktop} problemaIa={saudeIa.problema} iaOk={saudeIa.saude?.estado === 'ok'} />}
 
       <section className={`left${chatting ? ' is-chatting' : ''}`}>
         <HeroIntro compact={chatting} greeting={greeting} titulo={plataforma.titulo} />

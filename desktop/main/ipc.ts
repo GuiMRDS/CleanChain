@@ -8,6 +8,7 @@ import { pastaLogs } from './caminhos';
 import * as ia from './ia';
 import * as licenca from './licenca';
 import * as mcp from './mcp';
+import * as saudeIa from './saude-ia';
 import { daOrigemDoApp } from './seguranca';
 import * as segredos from './segredos';
 import { ehTela as ehTelaLocal } from './tela';
@@ -21,6 +22,7 @@ export const CANAIS = {
   chaveModelosLocais: 'chave:modelosLocais', // IA local: modelos do Ollama/LM Studio (só 127.0.0.1)
   chaveUsarLocal: 'chave:usarLocal',
   chaveUsarNuvem: 'chave:usarNuvem',
+  chaveSaude: 'chave:saude', // alerta da IA: a chave/servidor local está funcionando? (sem gastar tokens)
   versao: 'app:versao',
   abrirLogs: 'app:abrirLogs',
   reiniciarServico: 'app:reiniciarServico',
@@ -131,6 +133,11 @@ export function registrarIpc({ origemApp, reiniciarBackend, portaBackend }: Depe
       await reiniciarBackend();
       return ia.status();
     })
+  );
+
+  ipcMain.handle(
+    CANAIS.chaveSaude,
+    so(['app'], () => saudeIa.conferir()) // sem argumentos; devolve só o estado, nunca a chave
   );
 
   ipcMain.handle(

@@ -104,6 +104,15 @@ Na primeira abertura, escolha onde o modelo do agente roda:
   `sudo apt install gnome-keyring` e abra o app de novo.
 - **Atualizações:** o menu do app avisa quando sai uma versão nova e abre a página de download.
 
+#### Alerta da IA
+
+O status do agente (no alto da tela) e o menu do app avisam quando a IA não vai responder: chave
+recusada pelo provedor (inválida ou apagada), limite por minuto ou do dia atingido (com a hora em
+que libera), créditos esgotados (OpenAI), sem conexão, ou, com IA local, Ollama/LM Studio fora do
+ar ou modelo removido. A chave é conferida ao abrir o app, sem gastar tokens. Groq e OpenAI não
+informam data de expiração nem saldo de uma chave comum; se uma chave deixar de valer, o alerta
+aparece na primeira conferência ou conversa.
+
 #### Onde ficam os dados
 
 | Sistema | Pasta (scans, chave cifrada e `logs/`) |

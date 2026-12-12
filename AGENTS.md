@@ -187,11 +187,15 @@ Chaves no `.env` da raiz ou `backend/.env`: `GROQ_API_KEY` ou `OPENAI_API_KEY`
   `127.0.0.1`) e monta o ambiente do backend (no modo local, a chave da nuvem não vai junto).
   Backend: `app/ia_local.py` (`ChatOpenAI` no servidor local; recusa endereço de outra máquina;
   com IA local a voz fica desligada).
-- `main/ipc.ts` + `preload/preload.ts` — canais `chave:status|salvar|remover|modelosLocais|usarLocal|usarNuvem`,
+- `main/ipc.ts` + `preload/preload.ts` — canais `chave:status|salvar|remover|modelosLocais|usarLocal|usarNuvem|saude`,
   `app:versao|abrirLogs|reiniciarServico|atualizacao|verificarAtualizacoes|instalarAtualizacao`
   e o evento `atualizacao:estado`; cada canal diz quem pode chamar (interface do app e/ou
   a tela local) e valida os argumentos.
 - `main/atualizacao.ts` — estado da atualização automática, mostrado no menu do app.
+- `main/saude-ia.ts` + `main/saude-ia-regras.ts` — alerta da IA: canal `chave:saude` confere a chave
+  (`/models` do provedor, sem gastar tokens) ou o servidor local. No backend, `app/erros_llm.py`
+  classifica o erro do chat e o evento `error` ganha `motivo` (e `ate`, quando o limite libera);
+  na interface, `agent/useSaudeIa.js` junta os dois. Os nomes de motivo são os mesmos nos três.
 - `main/licenca.ts` + `main/licenca-regras.ts` — licença opcional (modelo WinRAR): o app é igual
   para todos; a licença só tira o convite. Chave `CC1-…` assinada com Ed25519, conferida offline
   com `licenca-chave-publica.ts`; a chave privada fica fora do repositório (`docs/licencas.md`).
