@@ -13,7 +13,8 @@ empilhadas).
 - `ormsgpack` 1.12.x no Windows: a 1.13.1 é bloqueada pelo Smart App Control.
 - A pasta do usuário vai ao modelo como `~` (o nome de usuário não sai do computador).
 - Atualização só **avisa** enquanto não houver assinatura (na v1.1.0, isso passou a seguir o build
-  assinado: `buildAssinado`).
+  assinado: `buildAssinado`; depois da v1.2.0, Windows e Linux passaram a atualizar pelo app com a
+  assinatura própria das atualizações — `desktop/main/atualizacao-regras.ts`).
 - Teste garantindo que ligar e desligar o MCP não reinicia o backend.
 - Ícone do CleanChain na barra de tarefas ao rodar pelo código.
 - Modo navegador documentado como ferramenta de desenvolvimento.
@@ -72,6 +73,6 @@ existirem no repositório; sem elas, nada muda. Passo a passo em [assinatura.md]
 | Windows | assina `.exe`, `.pyd` e DLLs do backend, o app e o instalador; confere todos | contratar o Azure Artifact Signing (identidade verificada; pessoa física só EUA/Canadá) e cadastrar as credenciais | ~US$ 10/mês |
 | macOS | Developer ID + hardened runtime + notarização; confere com `codesign`, `spctl` e `stapler` | entrar no Apple Developer Program e cadastrar o certificado | US$ 99/ano |
 
-Ao ativar, a atualização automática volta sozinha naquele sistema (só o build assinado leva a
+Ao ativar, a atualização automática (sem depender da assinatura própria) liga sozinha naquele sistema (só o build assinado leva a
 marca `cleanchainAssinado`). Depois da primeira versão assinada do Windows, tire o teto do
 `ormsgpack` no `pyproject.toml`.

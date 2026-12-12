@@ -207,10 +207,11 @@ export async function autorizarMicrofone(): Promise<boolean> {
 // ------------------------------------------------------------------ atualização
 
 /**
- * Atualização automática só com os instaladores assinados. Sem assinatura, o instalador baixado
- * só é conferido pelo hash publicado no próprio Release: se a conta do GitHub fosse comprometida,
- * uma versão maliciosa seria instalada sem ninguém ver. Com a assinatura, o electron-updater
- * confere o publicador (Windows) e o macOS exige a assinatura da Apple (docs/assinatura.md).
+ * Sem assinatura de código, o electron-updater só confere o instalador pelo hash publicado no
+ * próprio Release: se a conta do GitHub fosse comprometida, uma versão maliciosa seria instalada
+ * sem ninguém ver. Por isso o modo 'verificada' exige a assinatura própria das atualizações (feita
+ * fora do GitHub). Com a assinatura de código, o electron-updater confere o publicador (Windows) e
+ * o macOS exige a assinatura da Apple (docs/assinatura.md).
  */
 function buildAssinado(): boolean {
   // O workflow Release grava "cleanchainAssinado": true no package.json do app SÓ quando assina
@@ -226,14 +227,17 @@ function buildAssinado(): boolean {
 
 /**
  * Como atualizar:
- *  - 'automatica': baixa e instala sozinho — só em build assinado (buildAssinado): Windows e,
- *    com a assinatura e a notarização da Apple, macOS;
- *  - 'manual': só avisa e abre a página de downloads (sem assinatura; Linux, que não é assinado;
- *    no .deb, instalar pediria a senha de administrador).
+ *  - 'automatica': baixa e instala sozinho, protegido pela assinatura de código — só em build
+ *    assinado (buildAssinado): Windows e, com a assinatura e a notarização da Apple, macOS;
+ *  - 'verificada': baixa e instala pelo app, mas só uma versão assinada com a chave própria das
+ *    atualizações (atualizacao-regras.ts) — Windows sem assinatura de código e Linux (AppImage;
+ *    no .deb o sistema pede a senha de administrador ao instalar);
+ *  - 'manual': só avisa e abre a página de downloads — macOS sem a assinatura da Apple, que não
+ *    deixa o app se substituir.
  */
-export function modoDeAtualizacao(): 'automatica' | 'manual' {
-  if (!buildAssinado()) return 'manual';
-  if (SISTEMA === 'windows' || SISTEMA === 'macos') return 'automatica';
+export function modoDeAtualizacao(): 'automatica' | 'verificada' | 'manual' {
+  if (buildAssinado() && (SISTEMA === 'windows' || SISTEMA === 'macos')) return 'automatica';
+  if (SISTEMA === 'windows' || SISTEMA === 'linux') return 'verificada';
   return 'manual';
 }
 
