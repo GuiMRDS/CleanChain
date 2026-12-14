@@ -298,14 +298,32 @@ def test_sem_assinatura_de_codigo_so_instala_o_que_a_chave_propria_assinou():
     texto = (DESKTOP / "main" / "atualizacao.ts").read_text(encoding="utf-8")
     assert "autoUpdater.autoDownload = MODO === 'automatica';" in texto  # nunca baixa sem conferir
     assert "autoUpdater.disableDifferentialDownload = true;" in texto  # o sha512 assinado é do arquivo inteiro
-    # Um único downloadUpdate, e ele vem depois do conferir(...) e da versão conferida.
+    # A assinatura: assinaturaConfere só devolve true depois de conferir(...) passar.
+    funcao = texto.split("async function assinaturaConfere")[1].split("\nasync function ")[0]
+    assert funcao.index("conferir(conteudo, info, CHAVE_PUBLICA)") < funcao.rindex("return true;")
+    assert funcao.count("return true;") == 1
+    # Um único downloadUpdate, e ele vem depois da assinatura conferida e da versão conferida.
     assert texto.count("downloadUpdate(") == 1
-    corpo = texto.split("async function conferirEBaixar")[1]
-    assert corpo.index("conferir(conteudo, info, CHAVE_PUBLICA)") < corpo.index("versaoConferida = info.version") < corpo.index(
-        "downloadUpdate("
-    )
+    corpo = texto.split("async function conferirEBaixar")[1].split("\nasync function ")[0]
+    assert corpo.index("if (!(await assinaturaConfere(info))) return;") < corpo.index(
+        "versaoConferida = info.version"
+    ) < corpo.index("downloadUpdate(")
     # Instalar ao fechar é desligado se a versão baixada não for a conferida.
     assert "info.version !== versaoConferida" in texto
+
+    # macOS sem a assinatura da Apple (modo dmg): só o .dmg de uma versão conferida é baixado; o
+    # sha512 assinado é conferido antes de o arquivo ganhar o nome final, e a marca de quarentena
+    # (Gatekeeper) vem antes de abrir.
+    dmg = texto.split("async function conferirDmg")[1].split("\nasync function ")[0]
+    assert dmg.index("if (!(await assinaturaConfere(info))) return;") < dmg.index("dmgConferido = {")
+    baixar = texto.split("async function baixarDmg")[1].split("\nexport function ")[0]
+    assert baixar.index("await salvarConferindo(resposta, destino, dmg.sha512") < baixar.index(
+        "await marcarComoBaixado(destino)"
+    ) < baixar.index("shell.openPath(destino)")
+    regras = (DESKTOP / "main" / "atualizacao-regras.ts").read_text(encoding="utf-8")
+    salvar = regras.split("export async function salvarConferindo")[1]
+    assert salvar.index("!== sha512) throw") < salvar.index("fs.renameSync(parcial, destino)")
+    assert "dmgConferido?.versao === atual.versao) void baixarDmg(dmgConferido)" in texto
 
     # O Release nasce em rascunho: só fica visível para os apps depois de assinado
     # (desktop/scripts/atualizacao.mjs assina e publica).

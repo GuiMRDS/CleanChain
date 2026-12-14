@@ -90,8 +90,12 @@ Na primeira abertura, escolha onde o modelo do agente roda:
 3. Para analisar pastas como Mail, Mensagens ou Safari, conceda **Acesso Total ao Disco** em
    *Ajustes do Sistema › Privacidade e Segurança › Acesso Total ao Disco*. Sem isso o scan
    continua, mas essas pastas aparecem como sem permissão.
-4. **Atualizações:** sem a assinatura da Apple, o macOS não deixa o app se atualizar sozinho.
-   O menu do app avisa quando há versão nova e abre a página de download.
+4. **Atualizações:** sem a assinatura da Apple, o macOS não deixa o app se substituir sozinho.
+   Quando sai uma versão nova, use **Baixar e abrir a versão nova** no menu do app: ele baixa o
+   `.dmg` para Downloads, confere se é mesmo do CleanChain (assinatura própria e sha512), e o abre
+   no Finder. Arraste o CleanChain para **Aplicativos** (substituindo o antigo) e abra de novo. O
+   arquivo vem marcado como baixado da internet, então o macOS pode pedir *Abrir mesmo assim* de
+   novo, como na primeira instalação.
 
 #### Linux
 

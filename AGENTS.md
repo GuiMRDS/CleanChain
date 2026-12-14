@@ -179,7 +179,8 @@ Chaves no `.env` da raiz ou `backend/.env`: `GROQ_API_KEY` ou `OPENAI_API_KEY`
   (botões à esquerda no macOS), menu nativo (no macOS: app, Editar, Janela), fechar
   a janela encerra ou não, cofre da chave (no Linux recusa `basic_text`), microfone no
   macOS e modo de atualização (`automatica` no build assinado, `buildAssinado`; `verificada` no
-  Windows sem assinatura e no Linux; `manual`, só avisa, no macOS sem a assinatura da Apple).
+  Windows sem assinatura e no Linux; `dmg` no macOS sem a assinatura da Apple: baixa o `.dmg`
+  conferido, grava a quarentena com `marcarComoBaixado` e abre no Finder).
 - `main/backend.ts` — porta livre + token aleatório, `spawn` com variáveis de ambiente,
   espera `/health`, logs no `electron-log`, encerra pela `plataforma.ts`.
 - `main/segredos.ts` — chave com `safeStorage` em `userData/segredos.json`.
